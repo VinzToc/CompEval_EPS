@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.6.0",
+  "date": "2026-11-29",
+  "titre": "Changer la date d'une séance",
+  "items": [
+   "Nouveau bouton « 📅 Changer la date » sous la date (onglets Évaluer et Résultats) : en cas d'erreur de date, toutes les évaluations de la séance (grille, classe ou groupe) sont déplacées vers la bonne date, dans CompEval et dans Mes Apps EPS.",
+   "Si des élèves ont déjà une évaluation à la nouvelle date avec la même grille, un avertissement l'indique avant de les remplacer.",
+   "Une séance déjà transférée vers SuiviProf EPS n'y est pas déplacée : il suffit de la transférer à nouveau vers la séance de la bonne date."
+  ]
+ },
+ {
   "v": "1.5.1",
   "date": "2026-11-27",
   "items": [

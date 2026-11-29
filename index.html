@@ -307,9 +307,10 @@ function fillSelectors(p){const g=curG();
  const ds=g?datesOf(g):[];if(!ds.includes(S.cur.date))ds.unshift(S.cur.date);
  const nS=g?nSeance(g,S.cur.date):0;
  $('#'+p+'Dates').innerHTML=(ds.length>1||ds[0]!==today()?'<span class="mut" style="align-self:center">Séances :</span>'+ds.map(d=>`<button class="chip ${d===S.cur.date?'on':''}" data-date="${d}">${frD(d)}</button>`).join(''):'')
-  +(nS?`<button class="chip del" data-delseance title="Effacer les ${nS} évaluation(s) de cette séance (${esc(S.cur.classe)}, ${frD(S.cur.date)})">🗑 Supprimer la séance du ${frD(S.cur.date)}</button>`:'');
+  +(nS?`<button class="chip del" data-delseance title="Effacer les ${nS} évaluation(s) de cette séance (${esc(S.cur.classe)}, ${frD(S.cur.date)})">🗑 Supprimer la séance du ${frD(S.cur.date)}</button><button class="chip" data-movseance title="Déplacer les ${nS} évaluation(s) de cette séance vers une autre date (erreur de date)">📅 Changer la date</button>`:'');
  $('#'+p+'Dates').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{S.cur.date=b.dataset.date;save();renderAll()});
- const bd=$('#'+p+'Dates').querySelector('[data-delseance]');if(bd)bd.onclick=delSeance}
+ const bd=$('#'+p+'Dates').querySelector('[data-delseance]');if(bd)bd.onclick=delSeance;
+ const bm=$('#'+p+'Dates').querySelector('[data-movseance]');if(bm)bm.onclick=movSeance}
 ['e','r'].forEach(p=>{
  $('#'+p+'Grid').onchange=e=>{S.cur.gid=e.target.value;save();hydrate(curG());renderAll()};
  $('#'+p+'Classe').onchange=e=>{S.cur.classe=e.target.value;S.cur.eid='';save();renderAll()};
@@ -477,6 +478,28 @@ async function delSeance(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.c
  if(L.length)await flush(ids.map(eid=>({gid:g.id,date:D,eid})));
  status(`🗑 Séance du ${frD(D)} supprimée (${n} évaluation(s) effacée(s))`,true);
  const rest=datesOf(g);if(!rest.includes(S.cur.date))S.cur.date=rest[0]||today();save();renderAll()}
+
+/* ───── Changer la date d'une séance (erreur de saisie) : les évaluations de la classe / du groupe sont déplacées vers la nouvelle date ───── */
+function movSeance(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.cur.classe,ids=elevesDe(cl).map(e=>e.id),E=(S.evals[g.id]||{})[D]||{};
+ const mv=ids.filter(id=>!isEmpty(E[id]));if(!mv.length)return;const spK=g.id+'|'+D+'|'+cl,wasSP=!!(S.sp&&S.sp[spK]);
+ const d=document.createElement('dialog');d.className='dlg';
+ d.innerHTML=`<h3>📅 Changer la date de la séance</h3>
+  <p class="mut">${esc(g.nom)} · ${esc(cl||'Sans classe')} · ${mv.length} évaluation(s) saisie(s) le <b>${frD(D)}</b></p>
+  <label class="f" style="margin-top:10px">Nouvelle date<input type="date" data-nd value="${D}"></label>
+  <p class="msg" data-w></p>
+  <p class="hint">Les évaluations sont déplacées vers la nouvelle date, dans CompEval et dans Mes Apps EPS.${wasSP?'<br>⚠ Cette séance a déjà été transférée vers SuiviProf EPS : la séance SuiviProf n\'est pas déplacée. Après le changement, utilisez « ➡️ Transférer vers SuiviProf » pour l\'envoyer à la séance de la nouvelle date.':''}</p>
+  <div class="row" style="margin-top:14px"><button class="btn b" data-go>Déplacer</button><button class="btn r" data-x>Annuler</button></div>`;
+ document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-x]').onclick=()=>d.close();
+ const inp=d.querySelector('[data-nd]'),w=d.querySelector('[data-w]'),conf=()=>{const D2=inp.value,E2=(S.evals[g.id]||{})[D2]||{};return D2&&D2!==D?mv.filter(id=>!isEmpty(E2[id])):[]};
+ const chk=()=>{const c=conf();w.className='msg ko';w.textContent=!inp.value?'Choisissez une date.':inp.value===D?'C\'est déjà la date de la séance.':c.length?`⚠ ${c.length} élève(s) ont déjà une évaluation le ${frD(inp.value)} avec cette grille : elle(s) sera(ont) remplacée(s).`:''};
+ inp.oninput=chk;inp.onchange=chk;
+ d.querySelector('[data-go]').onclick=async()=>{const D2=inp.value;if(!D2||D2===D){chk();return}
+  const G2=(S.evals[g.id]=S.evals[g.id]||{}),E2=(G2[D2]=G2[D2]||{});
+  for(const id of mv){E2[id]=E[id];delete E[id]}if(!Object.keys(E).length)delete G2[D];
+  if(S.sp&&S.sp[spK])delete S.sp[spK];S.cur.date=D2;save();d.close();
+  if(L.length)await flush(mv.flatMap(eid=>[{gid:g.id,date:D,eid},{gid:g.id,date:D2,eid}]));
+  status(`📅 Séance déplacée du ${frD(D)} au ${frD(D2)} (${mv.length} évaluation(s))`,true);renderAll()};
+ d.showModal();inp.focus()}
 
 /* ───── Transfert vers SuiviProf EPS ─────
    Les deux applis sont publiées à la même adresse (vinztoc.github.io) et partagent donc le stockage du navigateur :
