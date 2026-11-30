@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CompEval – Évaluer par compétences en EPS</title>
-<meta name="description" content="Grilles d'évaluation par compétences paramétrables, intégrées à Mes Apps EPS">
+<meta name="description" content="Grilles d'évaluation par compétences paramétrables, intégrées à MesAppsEPS Prof">
 <meta name="theme-color" content="#012953">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -129,8 +129,8 @@ footer{max-width:1200px;margin:10px auto;padding:0 16px;font-size:.74rem;color:v
 <body>
 <header>
  <img src="icons/icon-192.png" alt="">
- <div class="t"><h1>Comp<span>Eval</span></h1><p>Évaluer par compétences · Mes Apps EPS</p></div>
- <a class="btn r sm" href="https://vinztoc.github.io/Mes_Apps_EPS/" title="Retour au portail Mes Apps EPS">🏠 Portail</a>
+ <div class="t"><h1>Comp<span>Eval</span></h1><p>Évaluer par compétences · MesAppsEPS Prof</p></div>
+ <a class="btn r sm" href="https://vinztoc.github.io/Mes_Apps_EPS/" title="Retour au portail MesAppsEPS Prof">🏠 Portail</a>
 </header>
 
 <nav class="tabs">
@@ -143,7 +143,7 @@ footer{max-width:1200px;margin:10px auto;padding:0 16px;font-size:.74rem;color:v
  <!-- Liste des élèves absente -->
  <section class="card" id="noList" hidden>
   <h2>Liste des élèves</h2>
-  <p class="mut">Aucun élève trouvé sur cet appareil. Importez d'abord votre fichier Pronote dans <b>Mes Apps EPS</b> (même navigateur), ou chargez directement le fichier élèves (.xlsx ou .csv) de Mes Apps EPS.</p>
+  <p class="mut">Aucun élève trouvé sur cet appareil. Importez d'abord votre fichier Pronote dans <b>MesAppsEPS Prof</b> (même navigateur), ou chargez directement le fichier élèves (.xlsx ou .csv) de MesAppsEPS Prof.</p>
   <div class="row"><label class="btn b">📥 Charger la liste<input type="file" accept=".xlsx,.csv" hidden data-load></label><span class="msg" id="loadMsg"></span></div>
  </section>
 
@@ -181,15 +181,15 @@ footer{max-width:1200px;margin:10px auto;padding:0 16px;font-size:.74rem;color:v
   <div class="card" id="rBody"></div>
  </section>
 </main>
-<footer>CompEval · données enregistrées uniquement sur cet appareil (navigateur) et dans Mes Apps EPS · <span id="ver"></span></footer>
+<footer>CompEval · données enregistrées uniquement sur cet appareil (navigateur) et dans MesAppsEPS Prof · <span id="ver"></span></footer>
 
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
 <script>
 'use strict';
-/* ═════════ CompEval — évaluation par compétences, intégrée à Mes Apps EPS ═════════
+/* ═════════ CompEval — évaluation par compétences, intégrée à MesAppsEPS Prof ═════════
    Grilles (définitions) : localStorage « compeval_v1 ».
-   Saisies : localStorage + Mes Apps EPS (EPS.setExt, mode « lignes » : une ligne par élève, par grille et par date). */
+   Saisies : localStorage + MesAppsEPS Prof (EPS.setExt, mode « lignes » : une ligne par élève, par grille et par date). */
 const APP='compeval',KEY='compeval_v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,7 +219,7 @@ function exampleGrid(){const g=newGrid();g.nom='Exemple · Course de demi-fond';
   ['Rôle d\'observateur / coach',['Relevés absents ou erronés','Relevés partiels','Relevés fiables','Relevés fiables et conseils pertinents']]];
  g.items.forEach((it,i)=>{it.nom=T[i][0];it.ind=T[i][1].slice()});return g}
 
-let S=load();let L=[];   // L : élèves de Mes Apps EPS
+let S=load();let L=[];   // L : élèves de MesAppsEPS Prof
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.grids))return Object.assign({evals:{},cur:{},auto:false},s)}catch(e){}
  return{grids:[exampleGrid()],evals:{},cur:{},auto:false}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -242,14 +242,14 @@ function evSet(gid,date,eid,ev){((S.evals[gid]=S.evals[gid]||{})[date]=S.evals[g
 const isEmpty=ev=>!ev||(!ev.st&&!(ev.c||[]).some(x=>x!=null)&&!ev.com);
 function etat(g,ev){if(!ev||isEmpty(ev))return'';if(ev.st)return'a';const n=(ev.c||[]).filter((x,i)=>i<g.items.length&&valid(g,x)).length;return n>=g.items.length?'c':n?'p':''}
 
-/* ───── Lien avec Mes Apps EPS ───── */
+/* ───── Lien avec MesAppsEPS Prof ───── */
 const ikey=(it,i)=>`${i+1}. ${(it.nom||'Compétence').trim()}`;
 function ligne(g,date,ev){const o={Date:date,'Évaluation':g.nom};if(g.activite)o['Activité']=g.activite;
  if(ev.st)o.Statut=ev.st;
  g.items.forEach((it,i)=>{const j=(ev.c||[])[i];if(valid(g,j))o[ikey(it,i)]=g.niveaux[j].nom});
  if(!ev.st){const r=score(g,ev);if(r.n){o.Note=Math.round(r.note*100)/100;o.Sur=r.sur;o['Réussite']=r.pct+' %';if(r.n<r.tot)o['Items évalués']=r.n+'/'+r.tot}}
  if(ev.com)o.Commentaire=ev.com;return o}
-/* Récupère les saisies déjà présentes dans Mes Apps EPS (autre appareil, import du fichier compilé…) */
+/* Récupère les saisies déjà présentes dans MesAppsEPS Prof (autre appareil, import du fichier compilé…) */
 function epsLines(e){const d=(e.ext||{})[APP];return d&&Array.isArray(d.lignes)?d.lignes:[]}
 function hydrate(g){if(!g)return;let ch=false;
  for(const e of L)for(const l of epsLines(e)){if(l['Évaluation']!==g.nom||!l.Date)continue;const date=String(l.Date);
@@ -261,9 +261,9 @@ function datesOf(g){const s=new Set(Object.keys(S.evals[g.id]||{}).filter(d=>Obj
 
 const pend=new Map();let tmr=null;
 function queue(gid,date,eid){pend.set(gid+'|'+date+'|'+eid,{gid,date,eid});clearTimeout(tmr);tmr=setTimeout(flush,700)}
-/* Écrit dans Mes Apps EPS : remplace la ligne (même date, même évaluation) de chaque élève concerné. oldNames : anciens noms de la grille (renommage). */
+/* Écrit dans MesAppsEPS Prof : remplace la ligne (même date, même évaluation) de chaque élève concerné. oldNames : anciens noms de la grille (renommage). */
 async function flush(extra,oldNames){clearTimeout(tmr);const jobs=[...pend.values(),...(extra||[])];pend.clear();if(!jobs.length)return 0;
- try{L=await EPS.all()}catch(e){status('Mes Apps EPS inaccessible : '+e.message,false);return 0}
+ try{L=await EPS.all()}catch(e){status('MesAppsEPS Prof inaccessible : '+e.message,false);return 0}
  const byE=new Map();jobs.forEach(j=>{if(!byE.has(j.eid))byE.set(j.eid,[]);byE.get(j.eid).push(j)});let n=0;
  for(const[eid,js]of byE){const e=L.find(x=>x.id===eid);if(!e)continue;let lines=epsLines(e).slice();
   for(const j of js){const g=G(j.gid);if(!g)continue;const names=[g.nom,...((oldNames||{})[g.id]||[])];
@@ -271,10 +271,10 @@ async function flush(extra,oldNames){clearTimeout(tmr);const jobs=[...pend.value
    const ev=evOf(j.gid,j.date,eid);if(!isEmpty(ev))lines.push(ligne(g,j.date,ev))}
   lines.sort((a,b)=>String(a.Date)<String(b.Date)?-1:String(a.Date)>String(b.Date)?1:0);
   try{await EPS.setExt(APP,eid,{lignes:lines});e.ext=e.ext||{};(e.ext[APP]=e.ext[APP]||{}).lignes=lines;n++}catch(err){status('Erreur d\'enregistrement : '+err,false);return n}}
- status(`✔ Enregistré dans Mes Apps EPS (${n} élève${n>1?'s':''})`,true);return n}
+ status(`✔ Enregistré dans MesAppsEPS Prof (${n} élève${n>1?'s':''})`,true);return n}
 let stMsg={t:'',ok:true};
 function status(t,ok){stMsg={t,ok};document.querySelectorAll('[data-status]').forEach(x=>{x.textContent=t;x.className='msg '+(ok?'ok':'ko')})}
-/* Toutes les saisies d'une grille (toutes dates, tous élèves) → Mes Apps EPS */
+/* Toutes les saisies d'une grille (toutes dates, tous élèves) → MesAppsEPS Prof */
 function jobsGrid(g,date,ids){const out=[];const E=S.evals[g.id]||{};for(const d of Object.keys(E)){if(date&&d!==date)continue;for(const eid of Object.keys(E[d]))if(!ids||ids.includes(eid))out.push({gid:g.id,date:d,eid})}return out}
 
 /* ───── Élèves ───── */
@@ -337,12 +337,12 @@ function renderEval(){fillSelectors('e');const g=curG(),P=$('#ePanel');
  <div class="score">${dis?`<div class="big">${esc(ev.st)}</div>`:`<div class="big">${r.n?fmt(r.note):'–'} <small>/ ${fmt(r.sur)}</small></div><div>${fmt(r.s)} / ${fmt(mx)} pts · ${r.pct} %<br><span class="mut">${r.n}/${r.tot} compétence(s) évaluée(s)</span></div>`}</div>
  <label class="f">Commentaire (facultatif)<textarea id="com" rows="2" placeholder="Observation, conseil…">${esc(ev.com||'')}</textarea></label>
  <div class="row" style="margin-top:12px">
-  <button class="btn b" id="saveE">💾 Enregistrer dans Mes Apps EPS</button>
+  <button class="btn b" id="saveE">💾 Enregistrer dans MesAppsEPS Prof</button>
   <button class="btn r sm" id="spE" title="Reporter les évaluations de la classe à cette date dans la séance correspondante de SuiviProf EPS">➡️ Transférer vers SuiviProf</button>
   <button class="btn d sm" id="clrE">Effacer la saisie</button>
   <label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="auto" ${S.auto?'checked':''}> élève suivant quand la grille est complète</label>
   <span class="msg ${stMsg.ok?'ok':'ko'}" data-status>${esc(stMsg.t)}</span></div>
- <p class="hint">Cliquez sur la case du niveau atteint (un second clic l'annule). Chaque clic est enregistré automatiquement dans Mes Apps EPS.</p>`;
+ <p class="hint">Cliquez sur la case du niveau atteint (un second clic l'annule). Chaque clic est enregistré automatiquement dans MesAppsEPS Prof.</p>`;
  const upd=fn=>{const x=clone(evOf(g.id,S.cur.date,e.id)||{c:[],st:'',com:''});fn(x);evSet(g.id,S.cur.date,e.id,x);queue(g.id,S.cur.date,e.id)};
  P.querySelectorAll('td.cl').forEach(td=>td.onclick=()=>{const i=+td.dataset.i,j=+td.dataset.j;let complete=false;
   upd(x=>{x.c=x.c||[];x.c[i]=x.c[i]===j?null:j;complete=g.items.every((_,q)=>valid(g,x.c[q]))});
@@ -379,7 +379,7 @@ function renderList(){const H=$('#gList');
   else if(a==='dup'){const c=clone(g);c.id=uid();c.nom=g.nom+' (copie)';S.grids.push(c);save();renderList()}
   else if(a==='exp'){const blob=new Blob([JSON.stringify({app:'CompEval',version:1,grille:Object.assign(clone(g),{id:undefined})},null,1)],{type:'application/json'});
    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='CompEval_grille_'+g.nom.replace(/[^\w\-]+/g,'_')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
-  else if(a==='del'){if(!confirm(`Supprimer la grille « ${g.nom} » et ses saisies sur cet appareil ?\n(Les lignes déjà enregistrées dans Mes Apps EPS sont conservées.)`))return;
+  else if(a==='del'){if(!confirm(`Supprimer la grille « ${g.nom} » et ses saisies sur cet appareil ?\n(Les lignes déjà enregistrées dans MesAppsEPS Prof sont conservées.)`))return;
    S.grids=S.grids.filter(x=>x!==g);delete S.evals[g.id];if(S.cur.gid===g.id)S.cur.gid='';save();$('#gEdit').hidden=true;renderList()}})}
 function sanitize(g){if(!g||!Array.isArray(g.niveaux)||!Array.isArray(g.items))throw new Error('format');
  const n=g.niveaux.map(x=>({nom:String(x.nom||'Niveau'),couleur:hexOk(x.couleur),pct:num(x.pct),pts:num(x.pts)}));
@@ -434,9 +434,9 @@ function renderEditor(){const g=draft,H=$('#gEdit');resize(g,g.items.length,g.ni
   // Saisies existantes : on retire les choix devenus hors grille (niveau ou ligne supprimés)
   for(const d of Object.values(S.evals[g.id]||{}))for(const ev of Object.values(d)){ev.c=(ev.c||[]).slice(0,g.items.length).map(j=>valid(g,j)?j:null)}
   if(i>=0)S.grids[i]=g;else S.grids.push(g);S.cur.gid=g.id;save();draft=null;H.hidden=true;renderList();
-  // Mise à jour des lignes déjà enregistrées dans Mes Apps EPS (renommage, barème, intitulés…)
+  // Mise à jour des lignes déjà enregistrées dans MesAppsEPS Prof (renommage, barème, intitulés…)
   const nSP=spCols(g.id),txSP=nSP?` · ${nSP} colonne(s) SuiviProf EPS recalculée(s) (immédiatement si SuiviProf est ouvert, sinon à sa prochaine ouverture)`:'';
-  if(old&&L.length){const jobs=jobsGrid(g);if(jobs.length){await flush(jobs,{[g.id]:old.nom!==g.nom?[old.nom]:[]});const gm=$('#gMsg');if(gm){gm.className='msg ok';gm.textContent=`✔ Grille enregistrée · ${jobs.length} saisie(s) mises à jour dans Mes Apps EPS${txSP}`}return}}
+  if(old&&L.length){const jobs=jobsGrid(g);if(jobs.length){await flush(jobs,{[g.id]:old.nom!==g.nom?[old.nom]:[]});const gm=$('#gMsg');if(gm){gm.className='msg ok';gm.textContent=`✔ Grille enregistrée · ${jobs.length} saisie(s) mises à jour dans MesAppsEPS Prof${txSP}`}return}}
   const gm=$('#gMsg');if(gm){gm.className='msg ok';gm.textContent='✔ Grille enregistrée'+txSP}}}
 
 /* ───── RÉSULTATS ───── */
@@ -450,7 +450,7 @@ function renderRes(){fillSelectors('r');const g=curG(),B=$('#rBody');
  const dist=i=>g.niveaux.map((_,j)=>evs.filter(x=>x.ev&&!x.ev.st&&(x.ev.c||[])[i]===j).length);
  B.innerHTML=`<h2>${esc(g.nom)} · ${esc(S.cur.classe||'Sans classe')} · ${frD(D)}</h2>
  <div class="row" style="margin-bottom:10px"><span class="mut">${evs.filter(x=>etat(g,x.ev)).length}/${E.length} élève(s) évalué(s) · moyenne : <b style="color:var(--c3)">${moy==null?'–':fmt(moy)+' / '+fmt(score(g,{}).sur)}</b></span><span class="sp"></span>
-  <button class="btn b sm noprint" id="rSave">💾 Tout enregistrer dans Mes Apps EPS</button>
+  <button class="btn b sm noprint" id="rSave">💾 Tout enregistrer dans MesAppsEPS Prof</button>
   <button class="btn b sm noprint" id="rSP" title="Reporter ces évaluations dans la séance correspondante de SuiviProf EPS">➡️ Transférer vers SuiviProf</button>
   <button class="btn r sm noprint" id="rXlsx">📤 Exporter (.xlsx)</button>
   <button class="btn r sm noprint" onclick="print()">🖨 Imprimer</button>
@@ -472,7 +472,7 @@ function renderRes(){fillSelectors('r');const g=curG(),B=$('#rBody');
 function nSeance(g,D){const E=(S.evals[g.id]||{})[D]||{};return elevesDe(S.cur.classe).filter(e=>!isEmpty(E[e.id])).length}
 async function delSeance(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.cur.classe,ids=elevesDe(cl).map(e=>e.id),E=(S.evals[g.id]||{})[D]||{};
  const n=ids.filter(id=>!isEmpty(E[id])).length;if(!n)return;
- if(!confirm(`Supprimer la séance du ${frD(D)} ?\n\nGrille : ${g.nom}\nClasse / groupe : ${cl||'Sans classe'}\n\n${n} évaluation(s) seront effacées dans CompEval et dans Mes Apps EPS.\nCette action est définitive. SuiviProf EPS n'est pas modifié.`))return;
+ if(!confirm(`Supprimer la séance du ${frD(D)} ?\n\nGrille : ${g.nom}\nClasse / groupe : ${cl||'Sans classe'}\n\n${n} évaluation(s) seront effacées dans CompEval et dans MesAppsEPS Prof.\nCette action est définitive. SuiviProf EPS n'est pas modifié.`))return;
  ids.forEach(id=>delete E[id]);if(S.evals[g.id]&&!Object.keys(E).length)delete S.evals[g.id][D];
  if(S.sp)delete S.sp[g.id+'|'+D+'|'+cl];save();
  if(L.length)await flush(ids.map(eid=>({gid:g.id,date:D,eid})));
@@ -487,7 +487,7 @@ function movSeance(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.cur.cla
   <p class="mut">${esc(g.nom)} · ${esc(cl||'Sans classe')} · ${mv.length} évaluation(s) saisie(s) le <b>${frD(D)}</b></p>
   <label class="f" style="margin-top:10px">Nouvelle date<input type="date" data-nd value="${D}"></label>
   <p class="msg" data-w></p>
-  <p class="hint">Les évaluations sont déplacées vers la nouvelle date, dans CompEval et dans Mes Apps EPS.${wasSP?'<br>⚠ Cette séance a déjà été transférée vers SuiviProf EPS : la séance SuiviProf n\'est pas déplacée. Après le changement, utilisez « ➡️ Transférer vers SuiviProf » pour l\'envoyer à la séance de la nouvelle date.':''}</p>
+  <p class="hint">Les évaluations sont déplacées vers la nouvelle date, dans CompEval et dans MesAppsEPS Prof.${wasSP?'<br>⚠ Cette séance a déjà été transférée vers SuiviProf EPS : la séance SuiviProf n\'est pas déplacée. Après le changement, utilisez « ➡️ Transférer vers SuiviProf » pour l\'envoyer à la séance de la nouvelle date.':''}</p>
   <div class="row" style="margin-top:14px"><button class="btn b" data-go>Déplacer</button><button class="btn r" data-x>Annuler</button></div>`;
  document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-x]').onclick=()=>d.close();
  const inp=d.querySelector('[data-nd]'),w=d.querySelector('[data-w]'),conf=()=>{const D2=inp.value,E2=(S.evals[g.id]||{})[D2]||{};return D2&&D2!==D?mv.filter(id=>!isEmpty(E2[id])):[]};
@@ -527,7 +527,7 @@ function spDialog(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.cur.clas
  const SP=spRead(),opts=SP&&evs.length?spOptions(SP,D,ids):[],last=(S.sp||{})[g.id+'|'+D+'|'+cl];
  let body;
  if(!evs.length)body=`<p>Aucune évaluation saisie le <b>${frD(D)}</b> pour <b>${esc(cl||'cette classe')}</b> avec cette grille.</p>`;
- else if(!SP)body=`<p>Aucun carnet SuiviProf EPS n'a été trouvé sur cet appareil.</p><p class="mut">Ouvrez SuiviProf EPS dans ce même navigateur (depuis Mes Apps EPS) et créez le carnet de la classe ou du groupe, puis relancez le transfert.</p>`;
+ else if(!SP)body=`<p>Aucun carnet SuiviProf EPS n'a été trouvé sur cet appareil.</p><p class="mut">Ouvrez SuiviProf EPS dans ce même navigateur (depuis MesAppsEPS Prof) et créez le carnet de la classe ou du groupe, puis relancez le transfert.</p>`;
  else if(!opts.length)body=`<p>Aucune séance le <b>${frD(D)}</b> dans le carnet SuiviProf de <b>${esc(cl)}</b>${spCarnets(SP,ids).length?'':' (ce carnet n\'existe pas encore dans SuiviProf)'}.</p><p class="mut">Générez les séances dans SuiviProf (Organisation) ou créez un cycle couvrant cette date, puis relancez le transfert.</p>`;
  else body=`<p class="mut">${nEv} évaluation(s)${nSt?` · ${nSt} absent(s) / dispensé(s)`:''} du ${frD(D)} · ${esc(g.nom)}</p>
   <p style="margin:10px 0 4px"><b>Séance de destination dans SuiviProf :</b></p>
@@ -559,9 +559,9 @@ function spTransfer(SP0,o,g,D,ids){const SP=spRead()||SP0,K=SP.classes[o.cl],c=(
  localStorage.setItem(SP_KEY,JSON.stringify(SP));return{n,st,nouv,cree}}
 
 /* ───── Évaluations reçues de SuiviProf EPS (saisies dans une colonne « Grille CompEval » du carnet) ─────
-   SuiviProf les écrit directement dans le stockage de CompEval et les liste dans S.pendEPS : on les enregistre dans Mes Apps EPS. */
+   SuiviProf les écrit directement dans le stockage de CompEval et les liste dans S.pendEPS : on les enregistre dans MesAppsEPS Prof. */
 async function pendSP(){const P=Array.isArray(S.pendEPS)?S.pendEPS:[];if(!P.length||!L.length)return;
- S.pendEPS=[];save();const n=await flush(P.filter(p=>G(p.gid)));if(n)status(`✔ ${P.length} évaluation(s) reçue(s) de SuiviProf enregistrée(s) dans Mes Apps EPS`,true)}
+ S.pendEPS=[];save();const n=await flush(P.filter(p=>G(p.gid)));if(n)status(`✔ ${P.length} évaluation(s) reçue(s) de SuiviProf enregistrée(s) dans MesAppsEPS Prof`,true)}
 window.addEventListener('storage',ev=>{if(ev.key!==KEY||!ev.newValue)return;
  try{const j=JSON.parse(ev.newValue);if(j&&Array.isArray(j.grids)){S=Object.assign({evals:{},cur:{},auto:false},j);if(tab!=='grilles'||!draft)renderAll();pendSP()}}catch(e){}});
 
