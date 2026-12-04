@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.7.0",
+  "date": "2026-12-04",
+  "items": [
+   "Le bouton « 📤 Partager » d'une grille ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
+  ]
+ },
+ {
   "v": "1.6.2",
   "date": "2026-11-30",
   "items": [

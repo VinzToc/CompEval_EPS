@@ -185,6 +185,7 @@ footer{max-width:1200px;margin:10px auto;padding:0 16px;font-size:.74rem;color:v
 
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
+<script src="biblio-partage.js"></script>
 <script>
 'use strict';
 /* ═════════ CompEval — évaluation par compétences, intégrée à MesAppsEPS Prof ═════════
@@ -367,20 +368,21 @@ function renderList(){const H=$('#gList');
  <div class="gl">${S.grids.map(g=>{const n=Object.values(S.evals[g.id]||{}).reduce((s,d)=>s+Object.values(d).filter(x=>!isEmpty(x)).length,0);
   return`<div class="gc"><h3>${esc(g.nom)}</h3><div class="mut">${g.activite?esc(g.activite)+' · ':''}${g.items.length} compétence(s) × ${g.niveaux.length} niveau(x)<br>Barème : ${g.mode==='pct'?'% du total':'points'} · ${fmt(maxTot(g))} pts → note sur ${fmt(num(g.sur)||maxTot(g))} · ${n} saisie(s)</div>
   <div class="bar">${g.niveaux.map(x=>`<i style="background:${hexOk(x.couleur)}" title="${esc(x.nom)}"></i>`).join('')}</div>
-  <div class="row"><button class="btn b sm" data-a="eval" data-id="${g.id}">✅ Évaluer</button><button class="btn r sm" data-a="edit" data-id="${g.id}">✏️ Modifier</button><button class="btn r sm" data-a="dup" data-id="${g.id}">⧉ Dupliquer</button><button class="btn r sm" data-a="exp" data-id="${g.id}" title="Partager la grille (sans les résultats)">⤓ Exporter</button><button class="btn d sm" data-a="del" data-id="${g.id}">🗑</button></div></div>`}).join('')||'<p class="mut">Aucune grille.</p>'}</div>`;
+  <div class="row"><button class="btn b sm" data-a="eval" data-id="${g.id}">✅ Évaluer</button><button class="btn r sm" data-a="edit" data-id="${g.id}">✏️ Modifier</button><button class="btn r sm" data-a="dup" data-id="${g.id}">⧉ Dupliquer</button><button class="btn r sm" data-a="exp" data-id="${g.id}" title="Partager la grille (sans les résultats) ou la proposer à la bibliothèque">📤 Partager</button><button class="btn d sm" data-a="del" data-id="${g.id}">🗑</button></div></div>`}).join('')||'<p class="mut">Aucune grille.</p>'}</div>`;
  $('#gNew').onclick=()=>{openEditor(newGrid(),true)};
  $('#gImp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const m=$('#gMsg');
   try{const o=JSON.parse(await f.text());const arr=(Array.isArray(o)?o:[o.grille||o]).map(sanitize);
-   arr.forEach(g=>{g.id=uid();while(S.grids.some(x=>x.nom===g.nom))g.nom+=' (import)';S.grids.push(g)});save();renderList();m.className='msg ok';m.textContent=`✔ ${arr.length} grille(s) importée(s)`}
+   arr.forEach(g=>{g.id=uid();while(S.grids.some(x=>x.nom===g.nom))g.nom+=' (import)';S.grids.push(g)});save();renderList();const m2=$('#gMsg');m2.className='msg ok';m2.textContent=`✔ ${arr.length} grille(s) importée(s)`}
   catch(e){m.className='msg ko';m.textContent='✖ Fichier de grille invalide'}};
  H.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const g=G(b.dataset.id);if(!g)return;const a=b.dataset.a;
   if(a==='eval'){S.cur.gid=g.id;save();$('.tabs [data-t=eval]').click()}
   else if(a==='edit')openEditor(clone(g),false);
   else if(a==='dup'){const c=clone(g);c.id=uid();c.nom=g.nom+' (copie)';S.grids.push(c);save();renderList()}
-  else if(a==='exp'){const blob=new Blob([JSON.stringify({app:'CompEval',version:1,grille:Object.assign(clone(g),{id:undefined})},null,1)],{type:'application/json'});
-   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='CompEval_grille_'+g.nom.replace(/[^\w\-]+/g,'_')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+  else if(a==='exp'){const f={app:'CompEval',type:'modele',version:1,v:1,nom:g.nom,desc:'',grille:Object.assign(clone(g),{id:undefined})};
+   BIBP.partager({app:'compeval',appNom:'CompEval',prefixe:'CompEval_grille',activite:g.activite||'',nom:g.nom,desc:'',resume:`${g.items.length} compétence(s) × ${g.niveaux.length} niveau(x)`,fichier:f})}
   else if(a==='del'){if(!confirm(`Supprimer la grille « ${g.nom} » et ses saisies sur cet appareil ?\n(Les lignes déjà enregistrées dans MesAppsEPS Prof sont conservées.)`))return;
    S.grids=S.grids.filter(x=>x!==g);delete S.evals[g.id];if(S.cur.gid===g.id)S.cur.gid='';save();$('#gEdit').hidden=true;renderList()}})}
+BIBP.depuisLien(o=>{const arr=(Array.isArray(o)?o:[o.grille||o]).map(sanitize);arr.forEach(g=>{g.id=uid();while(S.grids.some(x=>x.nom===g.nom))g.nom+=' (import)';S.grids.push(g)});save();renderList();const m=$('#gMsg');if(m){m.className='msg ok';m.textContent=`✔ ${arr.length} grille(s) importée(s) depuis la bibliothèque`}});
 function sanitize(g){if(!g||!Array.isArray(g.niveaux)||!Array.isArray(g.items))throw new Error('format');
  const n=g.niveaux.map(x=>({nom:String(x.nom||'Niveau'),couleur:hexOk(x.couleur),pct:num(x.pct),pts:num(x.pts)}));
  return{id:uid(),nom:String(g.nom||'Grille importée'),activite:String(g.activite||''),mode:g.mode==='pts'?'pts':'pct',sur:num(g.sur),arrondi:num(g.arrondi),niveaux:n,
