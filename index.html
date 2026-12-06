@@ -143,8 +143,7 @@ footer{max-width:1200px;margin:10px auto;padding:0 16px;font-size:.74rem;color:v
  <!-- Liste des élèves absente -->
  <section class="card" id="noList" hidden>
   <h2>Liste des élèves</h2>
-  <p class="mut">Aucun élève trouvé sur cet appareil. Importez d'abord votre fichier Pronote dans <b>MesAppsEPS Prof</b> (même navigateur), ou chargez directement le fichier élèves (.xlsx ou .csv) de MesAppsEPS Prof.</p>
-  <div class="row"><label class="btn b">📥 Charger la liste<input type="file" accept=".xlsx,.csv" hidden data-load></label><span class="msg" id="loadMsg"></span></div>
+  <p class="mut">Aucun élève trouvé sur cet appareil. Utilisez le bouton <b>👥 Import des élèves depuis MesAppsEPS</b> du bandeau, en haut de l'écran.</p>
  </section>
 
  <!-- ÉVALUER -->
@@ -289,9 +288,6 @@ function depCls(){const G=new Set(L.flatMap(grpOf)),by=new Map();L.forEach(e=>{c
 const classes=()=>{const D=depCls();return[...new Set([...L.map(e=>e.classe||'').filter(c=>!D.has(c)),...L.flatMap(grpOf)])].sort(cmpFr)};
 const elevesDe=c=>L.filter(e=>(e.classe||'')===c||grpOf(e).includes(c)).sort((a,b)=>cmpFr(a.nom+' '+a.prenom,b.nom+' '+b.prenom));
 async function loadEleves(){try{L=await EPS.all()}catch(e){L=[]}$('#noList').hidden=L.length>0}
-document.addEventListener('change',async ev=>{const inp=ev.target;if(!inp.matches('[data-load]')||!inp.files[0])return;
- const m=$('#loadMsg');try{const r=await EPS.importFile(inp.files[0]);await loadEleves();S.grids.forEach(hydrate);m.className='msg ok';m.textContent=`✔ ${L.length} élève(s) disponibles`+(r&&r.add?` (${r.add} ajouté(s))`:'');renderAll()}
- catch(e){m.className='msg ko';m.textContent='✖ '+(e.message||e)}inp.value=''});
 
 /* ───── Onglets ───── */
 let tab='eval';
@@ -577,6 +573,7 @@ window.addEventListener('storage',ev=>{if(ev.key!==KEY||!ev.newValue)return;
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script>
 <script src="nouveautes.js" defer></script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body>
 </html>
