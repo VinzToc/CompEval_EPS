@@ -113,7 +113,15 @@ table.rs button.nm:hover{text-decoration:underline}
 .leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .dates{display:flex;flex-wrap:wrap;gap:6px}
 .hint{font-size:.8rem;color:var(--mut);margin-top:6px}
-dialog.dlg{border:1px solid var(--bd);border-radius:18px;background:#012953;color:var(--tx);padding:18px;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px #000a}
+.ci{display:block;max-width:100%;max-height:96px;margin:0 auto 4px;border-radius:8px;object-fit:contain;pointer-events:none;background:#fff1}
+table.ed .ci{max-height:64px;margin:0}
+.imc{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}
+td.cl .mk{position:absolute;bottom:2px;left:5px;font-size:.85rem;line-height:1}
+.exl{border:1.5px dashed var(--bd);border-radius:14px;padding:10px 12px;margin:10px 0;background:rgba(103,216,253,.06)}
+.exl h4{margin:0 0 6px;font-size:.85rem;color:var(--cy)}
+.exl .it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--bd)}
+.exl .it:first-of-type{border-top:0}
+dialog.dlg{border:1px solid var(--bd);border-radius:18px;background:#012953;color:var(--tx);padding:18px;max-width:min(640px,94vw);width:100%;box-shadow:0 20px 60px #000a}
 dialog.dlg::backdrop{background:rgba(1,20,45,.7);backdrop-filter:blur(3px)}
 dialog.dlg h3{margin:0 0 10px;font-size:1.1rem}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--bd);border-radius:12px;padding:10px;margin:6px 0;cursor:pointer;background:rgba(255,255,255,.04)}
@@ -222,7 +230,12 @@ function exampleGrid(){const g=newGrid();g.nom='Exemple · Course de demi-fond';
 let S=load();let L=[];   // L : élèves de MesAppsEPS Prof
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.grids))return Object.assign({evals:{},cur:{},auto:false},s)}catch(e){}
  return{grids:[exampleGrid()],evals:{},cur:{},auto:false}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));save.w=0}catch(e){if(!save.w){save.w=1;alert("⚠ La mémoire de ce navigateur est pleine : la dernière modification n'a pas pu être enregistrée.\nRetirez des images des grilles ou supprimez des grilles inutilisées.")}}}
+/* Image d'une case : réduite (240 px max) et compressée pour tenir dans la mémoire du navigateur */
+async function imgReduire(file,max=240){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),cv=document.createElement('canvas');
+ cv.width=Math.max(1,Math.round(b.width*k));cv.height=Math.max(1,Math.round(b.height*k));const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(b,0,0,cv.width,cv.height);
+ let u=cv.toDataURL('image/webp',.7);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',.72);return u}
+const imgOk=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
 const G=id=>S.grids.find(g=>g.id===id);
 const curG=()=>G(S.cur.gid)||S.grids[0];
 
@@ -322,20 +335,22 @@ function renderEval(){fillSelectors('e');const g=curG(),P=$('#ePanel');
  $('#eChips').innerHTML=E.map(e=>{const st=etat(g,evOf(g.id,S.cur.date,e.id));return`<button class="chip ${e.id===S.cur.eid?'on':''}" data-eid="${esc(e.id)}"><i class="${st}"></i>${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</button>`}).join('');
  $('#eChips').querySelectorAll('[data-eid]').forEach(b=>b.onclick=()=>{S.cur.eid=b.dataset.eid;save();renderEval()});
  const k=E.findIndex(e=>e.id===S.cur.eid),e=E[k];if(!e){P.innerHTML='<p class="mut">Aucun élève dans cette classe.</p>';return}
- const ev=evOf(g.id,S.cur.date,e.id)||{c:[],st:'',com:''},r=score(g,ev),dis=!!ev.st,mx=maxTot(g);
+ const ev=evOf(g.id,S.cur.date,e.id)||{c:[],st:'',com:''},r=score(g,ev),dis=!!ev.st,mx=maxTot(g),X=extOf(g.id,S.cur.date,e.id);
  const fin=E.filter(x=>etat(g,evOf(g.id,S.cur.date,x.id))).length;
  P.innerHTML=`<div class="ehead"><button class="btn r" id="prev" ${k<=0?'disabled':''} title="Élève précédent">◀</button>
   <div class="who"><b>${esc(e.nom.toUpperCase())}</b> ${esc(e.prenom)}<small>${esc(e.classe)} · ${k+1}/${E.length} · ${fin} évalué(s)</small></div>
   <button class="btn r" id="next" ${k>=E.length-1?'disabled':''} title="Élève suivant">▶</button></div>
  <div class="row" style="justify-content:center;margin-bottom:10px"><div class="seg" id="stat">${['','Absent','Dispensé'].map(s=>`<button data-st="${s}" class="${(ev.st||'')===s?'on':''}">${s||'Présent'}</button>`).join('')}</div></div>
  <div class="tw ${dis?'dis':''}"><table class="g"><thead><tr><th style="background:transparent"></th>${g.niveaux.map(n=>`<th style="${lvVars(n)}">${esc(n.nom)}<small>${g.mode==='pct'?fmt(num(n.pct))+' %':''}</small></th>`).join('')}</tr></thead>
- <tbody>${g.items.map((it,i)=>`<tr><th>${esc(it.nom)}<small>${fmt(maxItem(g,it))} pt${maxItem(g,it)>1?'s':''}</small></th>${g.niveaux.map((n,j)=>{const t=(it.ind||[])[j];
-  return`<td class="cl ${ev.c&&ev.c[i]===j?'on':''}" style="${lvVars(n)}" data-i="${i}" data-j="${j}">${t?esc(t):`<span class="e">${esc(n.nom)}</span>`}${g.mode==='pts'?`<br><small>${fmt(num((it.p||[])[j]))} pt</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <tbody>${g.items.map((it,i)=>`<tr><th>${esc(it.nom)}<small>${fmt(maxItem(g,it))} pt${maxItem(g,it)>1?'s':''}</small></th>${g.niveaux.map((n,j)=>{const t=(it.ind||[])[j],im=imgOk((it.img||[])[j]),mk=X.filter(x=>(x.c||[])[i]===j);
+  return`<td class="cl ${ev.c&&ev.c[i]===j?'on':''}" style="${lvVars(n)}" data-i="${i}" data-j="${j}">${im?`<img class="ci" src="${im}" alt="">`:''}${t?esc(t):im?'':`<span class="e">${esc(n.nom)}</span>`}${mk.length?`<span class="mk" title="${esc(mk.map(exLab).join(' · '))}">${mk.map(x=>x.t==='auto'?'🙋':'👀').join('')}</span>`:''}${g.mode==='pts'?`<br><small>${fmt(num((it.p||[])[j]))} pt</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
  <div class="score">${dis?`<div class="big">${esc(ev.st)}</div>`:`<div class="big">${r.n?fmt(r.note):'–'} <small>/ ${fmt(r.sur)}</small></div><div>${fmt(r.s)} / ${fmt(mx)} pts · ${r.pct} %<br><span class="mut">${r.n}/${r.tot} compétence(s) évaluée(s)</span></div>`}</div>
+ ${X.length?`<div class="exl"><h4>📱 Saisies reçues d'AutoCompEval</h4>${X.map((x,k)=>{const rx=score(g,x);return`<div class="it"><span>${x.t==='auto'?'🙋':'👀'} <b>${esc(exLab(x))}</b> · ${rx.n?fmt(rx.note)+' / '+fmt(rx.sur):'–'}${x.com?` · <i>« ${esc(x.com)} »</i>`:''}</span><span class="sp"></span><button class="btn r sm" data-rep="${k}" title="Copier ces niveaux (et le commentaire) dans votre évaluation">↩ Reprendre</button><button class="btn d sm" data-exdel="${k}" title="Retirer cette saisie">✕</button></div>`}).join('')}</div>`:''}
  <label class="f">Commentaire (facultatif)<textarea id="com" rows="2" placeholder="Observation, conseil…">${esc(ev.com||'')}</textarea></label>
  <div class="row" style="margin-top:12px">
   <button class="btn b" id="saveE">💾 Enregistrer dans MesAppsEPS Prof</button>
   <button class="btn r sm" id="spE" title="Reporter les évaluations de la classe à cette date dans la séance correspondante de SuiviProf EPS">➡️ Transférer vers SuiviProf</button>
+  <button class="btn r sm" data-scanel title="Scanner le QR code affiché par AutoCompEval sur l'appareil d'un élève (auto-évaluation ou observation)">📷 QR élève</button>
   <button class="btn d sm" id="clrE">Effacer la saisie</button>
   <label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="auto" ${S.auto?'checked':''}> élève suivant quand la grille est complète</label>
   <span class="msg ${stMsg.ok?'ok':'ko'}" data-status>${esc(stMsg.t)}</span></div>
@@ -344,6 +359,8 @@ function renderEval(){fillSelectors('e');const g=curG(),P=$('#ePanel');
  P.querySelectorAll('td.cl').forEach(td=>td.onclick=()=>{const i=+td.dataset.i,j=+td.dataset.j;let complete=false;
   upd(x=>{x.c=x.c||[];x.c[i]=x.c[i]===j?null:j;complete=g.items.every((_,q)=>valid(g,x.c[q]))});
   if(complete&&S.auto&&k<E.length-1){S.cur.eid=E[k+1].id;save()}renderEval()});
+ P.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const x=X[+b.dataset.rep];upd(y=>{y.c=g.items.map((_,i)=>valid(g,(x.c||[])[i])?x.c[i]:null);y.st='';if(x.com&&!y.com)y.com=x.com});renderEval()});
+ P.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{if(!confirm('Retirer cette saisie reçue d\'AutoCompEval ?'))return;X.splice(+b.dataset.exdel,1);save();renderEval()});
  P.querySelectorAll('#stat button').forEach(b=>b.onclick=()=>{upd(x=>x.st=b.dataset.st);renderEval()});
  $('#com').oninput=ev2=>upd(x=>x.com=ev2.target.value.trim());
  $('#com').onchange=()=>renderEval();
@@ -366,7 +383,7 @@ function renderList(){const H=$('#gList');
   <div class="bar">${g.niveaux.map(x=>`<i style="background:${hexOk(x.couleur)}" title="${esc(x.nom)}"></i>`).join('')}</div>
   <div class="row"><button class="btn b sm" data-a="eval" data-id="${g.id}">✅ Évaluer</button><button class="btn r sm" data-a="edit" data-id="${g.id}">✏️ Modifier</button><button class="btn r sm" data-a="dup" data-id="${g.id}">⧉ Dupliquer</button><button class="btn r sm" data-a="exp" data-id="${g.id}" title="Partager la grille (sans les résultats) ou la proposer à la bibliothèque">📤 Partager</button><button class="btn d sm" data-a="del" data-id="${g.id}">🗑</button></div></div>`}).join('')||'<p class="mut">Aucune grille.</p>'}</div>`;
  $('#gNew').onclick=()=>{openEditor(newGrid(),true)};
- $('#gScan').onclick=()=>BIBP.scanner(o=>importGrilles(o,'par QR code'));
+ $('#gScan').onclick=()=>BIBP.scanner(recevoirQR);
  $('#gImp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;const m=$('#gMsg');
   try{const o=JSON.parse(await f.text());const arr=(Array.isArray(o)?o:[o.grille||o]).map(sanitize);
    arr.forEach(g=>{g.id=uid();while(S.grids.some(x=>x.nom===g.nom))g.nom+=' (import)';S.grids.push(g)});save();renderList();const m2=$('#gMsg');m2.className='msg ok';m2.textContent=`✔ ${arr.length} grille(s) importée(s)`}
@@ -375,7 +392,7 @@ function renderList(){const H=$('#gList');
   if(a==='eval'){S.cur.gid=g.id;save();$('.tabs [data-t=eval]').click()}
   else if(a==='edit')openEditor(clone(g),false);
   else if(a==='dup'){const c=clone(g);c.id=uid();c.nom=g.nom+' (copie)';S.grids.push(c);save();renderList()}
-  else if(a==='exp'){const f={app:'CompEval',type:'modele',version:1,v:1,nom:g.nom,desc:'',grille:Object.assign(clone(g),{id:undefined})};
+  else if(a==='exp'){const f={app:'CompEval',type:'modele',version:1,v:1,nom:g.nom,desc:'',grille:Object.assign(clone(g),{id:undefined,ref:g.id})};
    BIBP.partager({app:'compeval',appNom:'CompEval',prefixe:'CompEval_grille',activite:g.activite||'',nom:g.nom,desc:'',resume:`${g.items.length} compétence(s) × ${g.niveaux.length} niveau(x)`,fichier:f})}
   else if(a==='del'){if(!confirm(`Supprimer la grille « ${g.nom} » et ses saisies sur cet appareil ?\n(Les lignes déjà enregistrées dans MesAppsEPS Prof sont conservées.)`))return;
    S.grids=S.grids.filter(x=>x!==g);delete S.evals[g.id];if(S.cur.gid===g.id)S.cur.gid='';save();$('#gEdit').hidden=true;renderList()}})}
@@ -384,7 +401,7 @@ BIBP.depuisLien(o=>importGrilles(o,'depuis la bibliothèque'));
 function sanitize(g){if(!g||!Array.isArray(g.niveaux)||!Array.isArray(g.items))throw new Error('format');
  const n=g.niveaux.map(x=>({nom:String(x.nom||'Niveau'),couleur:hexOk(x.couleur),pct:num(x.pct),pts:num(x.pts)}));
  return{id:uid(),nom:String(g.nom||'Grille importée'),activite:String(g.activite||''),mode:g.mode==='pts'?'pts':'pct',sur:num(g.sur),arrondi:num(g.arrondi),niveaux:n,
-  items:g.items.map(it=>({nom:String(it.nom||'Compétence'),pts:num(it.pts),ind:n.map((_,j)=>String((it.ind||[])[j]||'')),p:n.map((x,j)=>num((it.p||[])[j]??x.pts))}))}}
+  items:g.items.map(it=>({nom:String(it.nom||'Compétence'),pts:num(it.pts),ind:n.map((_,j)=>String((it.ind||[])[j]||'')),p:n.map((x,j)=>num((it.p||[])[j]??x.pts)),img:n.map((_,j)=>imgOk((it.img||[])[j]))}))}}
 
 function openEditor(g,isNew){draft=g;draftOld=isNew?null:G(g.id)?clone(G(g.id)):null;$('#gEdit').hidden=false;renderEditor();$('#gEdit').scrollIntoView({behavior:'smooth'})}
 const PAL=['#e8262b','#ffa000','#f5bd22','#76c442','#108a2c','#1e88e5','#67d8fd','#8e24aa'];
@@ -393,7 +410,7 @@ function resize(g,nI,nN){nI=Math.max(1,Math.min(30,nI));nN=Math.max(2,Math.min(8
  g.niveaux.length=nN;
  while(g.items.length<nI)g.items.push({nom:'Compétence '+(g.items.length+1),pts:num((g.items[g.items.length-1]||{}).pts)||5,ind:[],p:[]});
  g.items.length=nI;
- g.items.forEach(it=>{it.ind=g.niveaux.map((_,j)=>(it.ind||[])[j]||'');it.p=g.niveaux.map((n,j)=>(it.p||[])[j]??n.pts)})}
+ g.items.forEach(it=>{it.ind=g.niveaux.map((_,j)=>(it.ind||[])[j]||'');it.p=g.niveaux.map((n,j)=>(it.p||[])[j]??n.pts);it.img=g.niveaux.map((_,j)=>imgOk((it.img||[])[j]))})}
 function renderEditor(){const g=draft,H=$('#gEdit');resize(g,g.items.length,g.niveaux.length);const pct=g.mode==='pct',mx=maxTot(g);
  H.innerHTML=`<h2>${draftOld?'Modifier la grille':'Nouvelle grille'}</h2>
  <div class="row" style="align-items:flex-end">
@@ -413,13 +430,17 @@ function renderEditor(){const g=draft,H=$('#gEdit');resize(g,g.items.length,g.ni
   <div class="hv"><input type="color" data-p="niveaux.${j}.couleur" value="${hexOk(n.couleur)}" title="Couleur de la colonne">
   ${pct?`<input type="number" step="any" min="0" max="100" data-p="niveaux.${j}.pct" data-n value="${esc(n.pct)}"> %`:`<input type="number" step="any" min="0" data-col="${j}" value="${esc(n.pts)}" title="Appliquer à toute la colonne"> pts`}</div></th>`).join('')}</tr></thead>
  <tbody>${g.items.map((it,i)=>`<tr><td class="it"><textarea data-p="items.${i}.nom" rows="2" placeholder="Compétence / item">${esc(it.nom)}</textarea>${pct?`<div class="cp"><input type="number" step="any" min="0" data-p="items.${i}.pts" data-n value="${esc(it.pts)}"> pts</div>`:''}</td>
-  ${g.niveaux.map((n,j)=>`<td style="${lvVars(n)}"><textarea data-p="items.${i}.ind.${j}" placeholder="Indicateur de réussite…">${esc(it.ind[j])}</textarea>${pct?'':`<div class="cp"><input type="number" step="any" min="0" data-p="items.${i}.p.${j}" data-n value="${esc(it.p[j])}"> pts</div>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  ${g.niveaux.map((n,j)=>`<td style="${lvVars(n)}"><textarea data-p="items.${i}.ind.${j}" placeholder="Indicateur de réussite (facultatif si image)…">${esc(it.ind[j])}</textarea>
+   <div class="imc">${it.img[j]?`<img class="ci" src="${it.img[j]}" alt=""><button class="btn d sm" data-imgx="${i}.${j}" title="Retirer l'image">✕</button>`:`<label class="btn r sm" title="Ajouter une image (photo ou fichier), en complément ou à la place du texte">🖼 Image<input type="file" accept="image/*" hidden data-img="${i}.${j}"></label>`}</div>${pct?'':`<div class="cp"><input type="number" step="any" min="0" data-p="items.${i}.p.${j}" data-n value="${esc(it.p[j])}"> pts</div>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
  <div class="row" style="margin-top:14px"><button class="btn" id="gSave">✔ Enregistrer la grille</button><button class="btn r" id="gCancel">Annuler</button><span class="msg" id="eMsg"></span></div>`;
  const recalc=()=>{const m=maxTot(g);$('#tot').textContent=fmt(m);$('#sur').textContent=fmt(num(g.sur)||m)};
  const set=(path,v)=>{const ks=path.split('.');let o=g;for(let q=0;q<ks.length-1;q++)o=o[ks[q]];o[ks[ks.length-1]]=v};
  H.querySelectorAll('[data-k]').forEach(x=>x.oninput=x.onchange=()=>{g[x.dataset.k]=x.hasAttribute('data-n')?num(x.value):x.value;recalc()});
  H.querySelectorAll('[data-p]').forEach(x=>{x.oninput=()=>{set(x.dataset.p,x.hasAttribute('data-n')?num(x.value):x.value);recalc()};
   if(x.type==='color')x.onchange=()=>{set(x.dataset.p,x.value);renderEditor()}});
+ H.querySelectorAll('[data-img]').forEach(x=>x.onchange=async()=>{const f=x.files[0];if(!f)return;const[i,j]=x.dataset.img.split('.').map(Number);
+  try{g.items[i].img[j]=await imgReduire(f);renderEditor()}catch(e){const m=$('#eMsg');m.className='msg ko';m.textContent='✖ Image illisible'}});
+ H.querySelectorAll('[data-imgx]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.imgx.split('.').map(Number);g.items[i].img[j]='';renderEditor()});
  H.querySelectorAll('[data-col]').forEach(x=>x.onchange=()=>{const j=+x.dataset.col,v=num(x.value);g.niveaux[j].pts=v;g.items.forEach(it=>it.p[j]=v);renderEditor()});
  H.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
   if(b.dataset.c==='i')resize(g,g.items.length+d,g.niveaux.length);else resize(g,g.items.length,g.niveaux.length+d);renderEditor()});
@@ -444,7 +465,7 @@ function renderRes(){fillSelectors('r');const g=curG(),B=$('#rBody');
  if(!g){B.innerHTML='<p class="mut">Aucune grille.</p>';return}
  const E=elevesDe(S.cur.classe),D=S.cur.date;
  if(!E.length){B.innerHTML='<p class="mut">Aucun élève dans cette classe.</p>';return}
- const evs=E.map(e=>({e,ev:evOf(g.id,D,e.id)}));
+ const evs=E.map(e=>({e,ev:evOf(g.id,D,e.id)})),anyX=E.some(e=>extOf(g.id,D,e.id).length);
  const notes=evs.filter(x=>x.ev&&!x.ev.st&&score(g,x.ev).n).map(x=>score(g,x.ev).note);
  const moy=notes.length?notes.reduce((a,b)=>a+b,0)/notes.length:null;
  const dist=i=>g.niveaux.map((_,j)=>evs.filter(x=>x.ev&&!x.ev.st&&(x.ev.c||[])[i]===j).length);
@@ -452,14 +473,15 @@ function renderRes(){fillSelectors('r');const g=curG(),B=$('#rBody');
  <div class="row" style="margin-bottom:10px"><span class="mut">${evs.filter(x=>etat(g,x.ev)).length}/${E.length} élève(s) évalué(s) · moyenne : <b style="color:var(--c3)">${moy==null?'–':fmt(moy)+' / '+fmt(score(g,{}).sur)}</b></span><span class="sp"></span>
   <button class="btn b sm noprint" id="rSave">💾 Tout enregistrer dans MesAppsEPS Prof</button>
   <button class="btn b sm noprint" id="rSP" title="Reporter ces évaluations dans la séance correspondante de SuiviProf EPS">➡️ Transférer vers SuiviProf</button>
+  <button class="btn r sm noprint" data-scanel title="Scanner le QR code affiché par AutoCompEval sur l'appareil d'un élève">📷 QR élève</button>
   <button class="btn r sm noprint" id="rXlsx">📤 Exporter (.xlsx)</button>
   <button class="btn r sm noprint" onclick="print()">🖨 Imprimer</button>
   <span class="msg noprint ${stMsg.ok?'ok':'ko'}" data-status>${esc(stMsg.t)}</span></div>
- <div class="tw"><table class="rs"><thead><tr><th>Élève</th>${g.items.map((it,i)=>`<th title="${esc(it.nom)}">${i+1}. ${esc(it.nom.length>28?it.nom.slice(0,26)+'…':it.nom)}</th>`).join('')}<th>Note /${fmt(score(g,{}).sur)}</th><th>%</th></tr></thead>
+ <div class="tw"><table class="rs"><thead><tr><th>Élève</th>${g.items.map((it,i)=>`<th title="${esc(it.nom)}">${i+1}. ${esc(it.nom.length>28?it.nom.slice(0,26)+'…':it.nom)}</th>`).join('')}<th>Note /${fmt(score(g,{}).sur)}</th><th>%</th>${anyX?'<th title="Saisies reçues d\'AutoCompEval">📱 Élèves</th>':''}</tr></thead>
  <tbody>${evs.map(({e,ev})=>{const r=score(g,ev);return`<tr><td><button class="nm" data-eid="${esc(e.id)}"><b>${esc(e.nom.toUpperCase())}</b> ${esc(e.prenom)}</button></td>
   ${ev&&ev.st?`<td colspan="${g.items.length}" class="mut">${esc(ev.st)}</td><td class="mut">${ev.st==='Absent'?'Abs':'Disp'}</td><td></td>`:
-  g.items.map((_,i)=>{const j=ev&&ev.c?ev.c[i]:null;return valid(g,j)?`<td><span class="lv" style="background:${hexOk(g.niveaux[j].couleur)};color:${txtOn(g.niveaux[j].couleur)}" title="${esc(g.niveaux[j].nom)}">${j+1}</span></td>`:'<td class="mut">·</td>'}).join('')+`<td><b>${r.n?fmt(r.note):'–'}</b></td><td class="mut">${r.n?r.pct+' %':''}</td>`}</tr>`}).join('')}</tbody>
- <tfoot><tr><td class="mut">Répartition</td>${g.items.map((_,i)=>{const d=dist(i),t=d.reduce((a,b)=>a+b,0);return`<td><div class="dist" title="${d.map((v,j)=>g.niveaux[j].nom+' : '+v).join('\n')}">${t?d.map((v,j)=>v?`<i style="flex:${v};background:${hexOk(g.niveaux[j].couleur)}"></i>`:'').join(''):''}</div></td>`}).join('')}<td colspan="2"></td></tr></tfoot></table></div>
+  g.items.map((_,i)=>{const j=ev&&ev.c?ev.c[i]:null;return valid(g,j)?`<td><span class="lv" style="background:${hexOk(g.niveaux[j].couleur)};color:${txtOn(g.niveaux[j].couleur)}" title="${esc(g.niveaux[j].nom)}">${j+1}</span></td>`:'<td class="mut">·</td>'}).join('')+`<td><b>${r.n?fmt(r.note):'–'}</b></td><td class="mut">${r.n?r.pct+' %':''}</td>`}${anyX?`<td class="mut" style="white-space:nowrap">${extOf(g.id,D,e.id).map(x=>{const rx=score(g,x);return`<span title="${esc(exLab(x))}">${x.t==='auto'?'🙋':'👀'} ${rx.n?fmt(rx.note):'–'}</span>`}).join(' · ')}</td>`:''}</tr>`}).join('')}</tbody>
+ <tfoot><tr><td class="mut">Répartition</td>${g.items.map((_,i)=>{const d=dist(i),t=d.reduce((a,b)=>a+b,0);return`<td><div class="dist" title="${d.map((v,j)=>g.niveaux[j].nom+' : '+v).join('\n')}">${t?d.map((v,j)=>v?`<i style="flex:${v};background:${hexOk(g.niveaux[j].couleur)}"></i>`:'').join(''):''}</div></td>`}).join('')}<td colspan="${anyX?3:2}"></td></tr></tfoot></table></div>
  <div class="leg">${g.niveaux.map((n,j)=>`<span><i style="background:${hexOk(n.couleur)}"></i>${j+1} = ${esc(n.nom)}</span>`).join('')}</div>`;
  B.querySelectorAll('[data-eid]').forEach(b=>b.onclick=()=>{S.cur.eid=b.dataset.eid;save();$('.tabs [data-t=eval]').click()});
  $('#rSave').onclick=async()=>{const n=await flush(jobsGrid(g,null,E.map(e=>e.id)));if(!n)status('Aucune saisie à enregistrer pour cette classe.',false)};
@@ -508,7 +530,7 @@ function movSeance(){const g=curG();if(!g)return;const D=S.cur.date,cl=S.cur.cla
 const SP_KEY='SuiviProfEPS_carnet_v1',SP_URL='https://vinztoc.github.io/SuiviProf_EPS/';
 const spRead=()=>{try{const j=JSON.parse(localStorage.getItem(SP_KEY));return j&&j.classes?j:null}catch(e){return null}};
 const spUid=()=>Math.random().toString(36).slice(2,9);
-const gCopy=g=>clone({nom:g.nom,activite:g.activite||'',mode:g.mode==='pts'?'pts':'pct',sur:g.sur??20,arrondi:g.arrondi??.5,niveaux:g.niveaux,items:g.items});
+const gCopy=g=>clone({nom:g.nom,activite:g.activite||'',mode:g.mode==='pts'?'pts':'pct',sur:g.sur??20,arrondi:g.arrondi??.5,niveaux:g.niveaux,items:g.items.map(({img,...it})=>it)});
 const SP_MARK=[['appel','Appel','Assiduité'],['tenue','Tenue','Tenue'],['dispense','Disp.','Dispense'],['infirmerie','Infirm.','Infirmerie'],['comportement','Comport.','Comportement']];
 /* Carnets SuiviProf concernés : celui qui porte le nom de la classe / du groupe choisi, sinon ceux (classe ou groupe) des élèves évalués */
 function spCarnets(SP,ids){const cl=S.cur.classe,set=new Set();if(SP.classes[cl])set.add(cl);
@@ -564,6 +586,53 @@ async function pendSP(){const P=Array.isArray(S.pendEPS)?S.pendEPS:[];if(!P.leng
  S.pendEPS=[];save();const n=await flush(P.filter(p=>G(p.gid)));if(n)status(`✔ ${P.length} évaluation(s) reçue(s) de SuiviProf enregistrée(s) dans MesAppsEPS Prof`,true)}
 window.addEventListener('storage',ev=>{if(ev.key!==KEY||!ev.newValue)return;
  try{const j=JSON.parse(ev.newValue);if(j&&Array.isArray(j.grids)){S=Object.assign({evals:{},cur:{},auto:false},j);if(tab!=='grilles'||!draft)renderAll();pendSP()}}catch(e){}});
+
+/* ───── Saisies reçues d'AutoCompEval (QR code affiché par l'appli de l'élève) ─────
+   Rangées À PART des évaluations du professeur : S.ext[grille][date][élève] = [{t:'auto'|'obs', by, c, com, at}].
+   Affichées en repères (🙋 auto-évaluation, 👀 observation) dans la grille ; « ↩ Reprendre » les copie dans l'évaluation du professeur. */
+const nrm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const extOf=(gid,date,eid)=>((((S.ext||{})[gid]||{})[date]||{})[eid])||[];
+const exLab=x=>x.t==='auto'?'Auto-évaluation':'Observé(e) par '+(x.by||'un camarade');
+function extAdd(gid,date,eid,x){S.ext=S.ext||{};const E=((S.ext[gid]=S.ext[gid]||{})[date]=S.ext[gid][date]||{}),a=E[eid]=E[eid]||[];
+ const k=a.findIndex(y=>y.t===x.t&&nrm(y.by)===nrm(x.by));if(k>=0)a[k]=x;else a.push(x)}
+function recevoirQR(o){if(o&&o.app==='autocompeval'&&o.type==='resultats')return importResultats(o);importGrilles(o,'par QR code')}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-scanel]'))BIBP.scanner(recevoirQR)});
+function trouverEleve(p){p=p||{};const n=nrm(p.nom),pr=nrm(p.prenom),cl=nrm(p.classe);if(!n&&!pr)return null;
+ let c=L.filter(e=>nrm(e.nom)===n&&nrm(e.prenom)===pr);
+ if(!c.length)c=L.filter(e=>nrm(e.nom)===pr&&nrm(e.prenom)===n);                       // nom et prénom inversés
+ if(!c.length&&n)c=L.filter(e=>nrm(e.nom)===n&&nrm(e.prenom).startsWith(pr.slice(0,3))); // prénom abrégé / faute de frappe
+ if(c.length>1&&cl){const k=c.filter(e=>nrm(e.classe)===cl||grpOf(e).some(x=>nrm(x)===cl));if(k.length)c=k}
+ return c.length===1?c[0]:null}
+const grilleDe=d=>(d.ref&&G(d.ref))||S.grids.find(x=>nrm(x.nom)===nrm(d.nom))||null;
+/* Niveaux choisis par l'élève → niveaux de la grille du professeur (par nom de compétence / de niveau, sinon par position) */
+function mapC(g,d,c){c=c||[];if(!Array.isArray(d.items))return g.items.map((_,i)=>valid(g,c[i])?c[i]:null); // grille du professeur (référence seule) : même structure
+ const di=d.items,dn=d.niveaux||[];
+ return g.items.map((it,i)=>{let k=di.findIndex(x=>nrm(x.nom)===nrm(it.nom));if(k<0&&di.length===g.items.length)k=i;if(k<0)return null;
+  const j=c[k];if(j==null||!dn[j])return null;let jj=g.niveaux.findIndex(n=>nrm(n.nom)===nrm(dn[j].nom));if(jj<0&&dn.length===g.niveaux.length)jj=j;return jj>=0?jj:null})}
+const nomP=p=>p?`${p.prenom||''} ${String(p.nom||'').toUpperCase()}`.trim()+(p.classe?' ('+p.classe+')':''):'';
+function importResultats(o){
+ if(!L.length){alert("Chargez d'abord la liste des élèves (bouton d'import en haut de page).");return}
+ const defs=Array.isArray(o.grilles)?o.grilles:[],R=(Array.isArray(o.res)?o.res:[]).map(r=>({r,d:defs[r.gi]||{},e:trouverEleve(r.cible)}));
+ if(!R.length){alert('Ce QR code ne contient aucune évaluation.');return}
+ const tri=[...L].sort((a,b)=>cmpFr(a.classe+' '+a.nom+' '+a.prenom,b.classe+' '+b.nom+' '+b.prenom));
+ const dlg=document.createElement('dialog');dlg.className='dlg';
+ dlg.innerHTML=`<h3>📱 Saisies reçues d'AutoCompEval</h3><p class="mut">${R.length} évaluation(s). Elles sont rangées à part de vos propres évaluations : vous pourrez les reprendre élève par élève.</p>
+ ${R.map((x,k)=>{const g=grilleDe(x.d),full=Array.isArray(x.d.items)&&Array.isArray(x.d.niveaux),rx=g?score(g,{c:mapC(g,x.d,x.r.c)}):full?score(x.d,{c:x.r.c}):null;
+  return`<div class="opt" style="display:block;cursor:default"><b>${x.r.mode==='auto'?'🙋 Auto-évaluation':'👀 Observation'}</b> · ${frD(x.r.date)} · ${esc(x.d.nom||'Grille')} ${g?'':full?'<span class="mut">(nouvelle grille : elle sera créée)</span>':'<b style="color:var(--ko)">(grille introuvable sur cet appareil : partagez-la à nouveau, puis rescannez)</b>'}${rx&&rx.n?` · ${fmt(rx.note)} / ${fmt(rx.sur)}`:''}
+   <small>Élève ${x.r.mode==='auto'?'':'observé(e)'} : <b>${esc(nomP(x.r.cible))}</b>${x.r.mode==='obs'&&x.r.obs?` · observateur : ${esc(nomP(x.r.obs))}`:''}</small>
+   <label class="f" style="margin-top:6px">Élève de votre liste<select data-k="${k}"><option value="">— ne pas importer —</option>${tri.map(e=>`<option value="${esc(e.id)}" ${x.e&&x.e.id===e.id?'selected':''}>${esc((e.classe?e.classe+' · ':'')+e.nom.toUpperCase()+' '+e.prenom)}</option>`).join('')}</select></label>
+   ${x.e?'':'<small style="color:var(--c3)">⚠ Élève non reconnu automatiquement : choisissez-le dans la liste.</small>'}</div>`}).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn b" data-go>Importer</button><button class="btn r" data-x>Annuler</button></div><p class="msg" data-m></p>`;
+ document.body.appendChild(dlg);dlg.addEventListener('close',()=>dlg.remove());dlg.querySelector('[data-x]').onclick=()=>dlg.close();
+ dlg.querySelector('[data-go]').onclick=()=>{let n=0,cree=0,last=null;const faites=new Map();
+  R.forEach((x,k)=>{const eid=dlg.querySelector(`[data-k="${k}"]`).value;if(!eid)return;
+   let g=grilleDe(x.d)||faites.get(x.d);
+   if(!g){if(!Array.isArray(x.d.items))return;try{g=sanitize(x.d)}catch(e){return}while(S.grids.some(y=>y.nom===g.nom))g.nom+=' (élève)';S.grids.push(g);faites.set(x.d,g);cree++}
+   const date=/^\d{4}-\d{2}-\d{2}$/.test(x.r.date||'')?x.r.date:today();
+   extAdd(g.id,date,eid,{t:x.r.mode==='auto'?'auto':'obs',by:x.r.mode==='auto'?'':nomP(x.r.obs),c:mapC(g,x.d,x.r.c),com:String(x.r.com||''),at:Date.now()});n++;last={g,date,eid}});
+  if(last){S.cur.gid=last.g.id;S.cur.date=last.date;const e=L.find(y=>y.id===last.eid);if(e&&!elevesDe(S.cur.classe).some(y=>y.id===e.id))S.cur.classe=e.classe||S.cur.classe;S.cur.eid=last.eid}
+  save();dlg.close();status(`✔ ${n} saisie(s) d'élève importée(s)${cree?` · ${cree} grille(s) créée(s)`:''}`,true);renderAll()};
+ dlg.showModal()}
 
 /* ───── Démarrage ───── */
 (async()=>{$('#ver').textContent=typeof APP_VERSION!=='undefined'?'v'+APP_VERSION:'';await loadEleves();

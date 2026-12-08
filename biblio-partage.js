@@ -38,7 +38,7 @@ async function envoyer(c){const f=nomF(c),t=txt(c),fi=new File([t],f,{type:'appl
  if(navigator.canShare?.({files:[fi]})){try{await navigator.share({files:[fi],title:`${c.appNom} – ${c.nom}`});return}catch(e){if(e.name=='AbortError')return}}
  dl(f,t);setTimeout(()=>{location.href=`mailto:?subject=${encodeURIComponent(c.appNom+' – '+c.nom)}&body=${encodeURIComponent('Fichier '+f+' à joindre (il vient d\'être téléchargé).')}`},400);toast('Fichier téléchargé : joins-le à ton message')}
 /* QR code : bibliothèque chargée à la demande (biblio-qr.js, même dossier) */
-let _qr=null;const qrLib=()=>window.QRX?Promise.resolve():(_qr=_qr||new Promise((ok,ko)=>{const e=document.createElement('script');e.src=BASE+'biblio-qr.js';e.onload=ok;e.onerror=()=>{_qr=null;ko(Error('module QR indisponible hors ligne'))};document.head.append(e)}));
+let _qr=null;const qrLib=()=>{css();return window.QRX?Promise.resolve():(_qr=_qr||new Promise((ok,ko)=>{const e=document.createElement('script');e.src=BASE+'biblio-qr.js';e.onload=ok;e.onerror=()=>{_qr=null;ko(Error('module QR indisponible hors ligne'))};document.head.append(e)}));}
 const qrAfficher=async c=>{try{await qrLib();QRX.afficher(c.fichier,{titre:`QR code · ${c.nom}`,aide:`À scanner avec ${c.appNom} (bouton « 📷 Scanner un QR »).`})}catch(e){toast(e.message)}};
 const scanner=async cb=>{try{await qrLib();QRX.scanner('Scanner un QR code',o=>{try{cb(o)}catch(e){toast('QR code non reconnu : '+e.message)}})}catch(e){toast(e.message)}};
 /* Fenêtre « Partager » */

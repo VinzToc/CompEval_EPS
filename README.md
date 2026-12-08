@@ -29,3 +29,12 @@ Thème : couleurs du logo (bleu roi `#025198`, bleu nuit `#012953`, orange `#fc8
 - Les saisies déjà présentes dans MesAppsEPS Prof (autre appareil, fichier compilé importé) sont reprises automatiquement dans CompEval.
 
 Les définitions de grilles sont conservées dans le navigateur (localStorage). Aucune donnée n'est envoyée sur Internet.
+
+## Images dans les cases
+Bouton « 🖼 Image » dans chaque case de l'éditeur : l'image (réduite à 240 px, WebP/JPEG) est stockée dans `items[i].img[j]` (data URL). Elle s'affiche au-dessus du texte, ou seule si le texte est vide. Les images ne sont pas copiées dans SuiviProf EPS (mémoire).
+
+## Saisies des élèves (AutoCompEval)
+L'appli élève AutoCompEval affiche un QR code (module QRX, `biblio-qr.js`) : `{app:'autocompeval', type:'resultats', v:1, grilles:[…], res:[{gi,date,mode:'auto'|'obs',cible,obs,c,com}]}`.
+Bouton « 📷 QR élève » → élève reconnu par nom/prénom/classe (sinon choix dans la liste) → rangé dans `S.ext[grille][date][élève]` (à part des évaluations du professeur), « ↩ Reprendre » pour l'adopter.
+Une grille partagée depuis CompEval porte `grille.ref` (identifiant d'origine) : AutoCompEval la renvoie avec les résultats.
+
