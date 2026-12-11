@@ -1,139 +1,146 @@
 [
- {
-  "v": "1.8.2",
-  "date": "2026-12-09",
-  "items": [
-   "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
-  ]
- },
- {
-  "v": "1.8.1",
-  "date": "2026-12-10",
-  "titre": "Sauvegarde automatique",
-  "items": [
-   "💾 Sauvegarde automatique dans le bandeau du haut : la pastille « Sauvegardé à HH:MM » indique l'heure de la dernière sauvegarde complète. Un clic l'active (même dossier que MesAppsEPS Prof) ou sauvegarde tout de suite ; ensuite, les données sont enregistrées automatiquement dès qu'elles changent (vérification toutes les 30 s et à la fermeture)."
-  ]
- },
- {
-  "v": "1.8.0",
-  "date": "2026-12-08",
-  "titre": "Images dans les grilles et saisies des élèves (AutoCompEval)",
-  "items": [
-   "🖼 Chaque case d'une grille peut recevoir une image (photo ou fichier), en complément ou à la place du texte : bouton « 🖼 Image » dans l'éditeur. Les images sont réduites automatiquement.",
-   "📷 Nouveau bouton « QR élève » (onglets Évaluer et Résultats) : scannez le QR code affiché par AutoCompEval sur l'appareil d'un élève, après une auto-évaluation ou l'observation d'un camarade.",
-   "Les saisies des élèves sont rangées à part de vos évaluations : repères 🙋 (auto-évaluation) et 👀 (observation) dans les cases, note et commentaire sous la grille, bouton « ↩ Reprendre » pour les adopter. Colonne « 📱 Élèves » dans les Résultats.",
-   "Les grilles partagées avec vos élèves gardent une référence : leurs résultats sont rattachés automatiquement à la bonne grille. Une grille créée par un élève est ajoutée à vos grilles lors de l'import.",
-   "Correction : la fenêtre du scanner de QR code s'affiche correctement dès la première utilisation."
-  ]
- },
- {
-  "v": "1.7.3",
-  "date": "2026-12-06",
-  "items": [
-   "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
-  ]
- },
- {
-  "v": "1.7.2",
-  "date": "2026-12-06",
-  "items": [
-   "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
-  ]
- },
- {
-  "v": "1.7.1",
-  "date": "2026-12-04",
-  "items": [
-   "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
-  ]
- },
- {
-  "v": "1.7.0",
-  "date": "2026-12-04",
-  "items": [
-   "Le bouton « 📤 Partager » d'une grille ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
-  ]
- },
- {
-  "v": "1.6.2",
-  "date": "2026-11-30",
-  "items": [
-   "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
-  ]
- },
- {
-  "v": "1.6.1",
-  "date": "2026-11-30",
-  "titre": "Mise à jour du 30 novembre 2026",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "1.6.0",
-  "date": "2026-11-29",
-  "titre": "Changer la date d'une séance",
-  "items": [
-   "Nouveau bouton « 📅 Changer la date » sous la date (onglets Évaluer et Résultats) : en cas d'erreur de date, toutes les évaluations de la séance (grille, classe ou groupe) sont déplacées vers la bonne date, dans CompEval et dans Mes Apps EPS.",
-   "Si des élèves ont déjà une évaluation à la nouvelle date avec la même grille, un avertissement l'indique avant de les remplacer.",
-   "Une séance déjà transférée vers SuiviProf EPS n'y est pas déplacée : il suffit de la transférer à nouveau vers la séance de la bonne date."
-  ]
- },
- {
-  "v": "1.5.1",
-  "date": "2026-11-27",
-  "items": [
-   "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
-  ]
- },
- {
-  "v": "1.5.0",
-  "date": "2026-11-27",
-  "titre": "Barème synchronisé avec SuiviProf EPS",
-  "items": [
-   "Modifier le barème, la répartition des points, les niveaux ou les compétences d'une grille met désormais à jour les colonnes « Grille CompEval » de SuiviProf EPS : les notes des élèves y sont recalculées (immédiatement si SuiviProf est ouvert, sinon à sa prochaine ouverture).",
-   "Le message d'enregistrement de la grille indique le nombre de colonnes SuiviProf concernées.",
-   "Un barème modifié depuis SuiviProf (bouton « ⚖️ Barème ») est repris dans la grille de CompEval et les notes sont réenregistrées dans Mes Apps EPS."
-  ]
- },
- {
-  "v": "1.4.0",
-  "date": "2026-11-24",
-  "titre": "Évaluations reçues de SuiviProf EPS",
-  "items": [
-   "Une évaluation saisie dans SuiviProf EPS avec une colonne « Grille CompEval » est désormais recopiée automatiquement dans CompEval, à la date de la séance, dès l'enregistrement (chaque appui).",
-   "Si la grille utilisée dans SuiviProf n'existe pas encore dans CompEval, elle y est ajoutée.",
-   "Ces évaluations sont ensuite enregistrées dans Mes Apps EPS : immédiatement si CompEval est ouvert dans un autre onglet, sinon à sa prochaine ouverture.",
-   "Effacer une évaluation dans SuiviProf l'efface aussi dans CompEval."
-  ]
- },
- {
-  "v": "1.3.0",
-  "date": "2026-11-24",
-  "titre": "Transfert vers SuiviProf EPS",
-  "items": [
-   "Nouveau bouton « ➡️ Transférer vers SuiviProf » (onglets Évaluer et Résultats) : les évaluations de la classe ou du groupe à la date choisie sont reportées dans la séance de même date de SuiviProf EPS, dans une colonne « Grille CompEval » (niveaux, note et commentaires).",
-   "Les absents et dispensés sont reportés dans les colonnes Appel et Dispense de la séance si elles sont vides. S'il n'y a pas de séance à cette date mais qu'un cycle la couvre, la séance peut être créée.",
-   "Un nouveau transfert met à jour la même colonne, sans la dupliquer.",
-   "Nouveau bouton « 🗑 Supprimer la séance » : efface toutes les évaluations de la séance (grille, date, classe ou groupe) dans CompEval et dans Mes Apps EPS, après confirmation."
-  ]
- },
- {
-  "v": "1.2.0",
-  "date": "2026-11-24",
-  "items": [
-   "Groupes d'enseignement : comme dans le portail Mes Apps EPS, un élève garde sa classe et peut appartenir en plus à un ou plusieurs groupes. Un groupe réunit de nouveau tous ses élèves.",
-   "La liste sépare « Classes » et « Groupes d'enseignement » ; une classe dont tous les élèves sont suivis dans des groupes n'est plus proposée seule.",
-   "Module commun eps-core mis à jour (v2.5)."
-  ]
- },
- {
-  "v": "1.1.1",
-  "date": "2026-11-23",
-  "items": [
-   "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
-   "Logos officiels et thème aux couleurs du logo (v1.1.0).",
-   "Évaluation par compétences intégrée à Mes Apps EPS."
-  ]
- }
+  {
+    "v": "1.8.3",
+    "date": "2026-12-09",
+    "items": [
+      "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.8.2",
+    "date": "2026-12-11",
+    "items": [
+      "Nouveau bouton « 📷 QR élève » dans l'en-tête : il scanne les QR défilants des élèves (bouton « QR pour mon prof » de leurs applis) et range leurs données dans MesAppsEPS, sans fichier."
+    ]
+  },
+  {
+    "v": "1.8.1",
+    "date": "2026-12-10",
+    "titre": "Sauvegarde automatique",
+    "items": [
+      "💾 Sauvegarde automatique dans le bandeau du haut : la pastille « Sauvegardé à HH:MM » indique l'heure de la dernière sauvegarde complète. Un clic l'active (même dossier que MesAppsEPS Prof) ou sauvegarde tout de suite ; ensuite, les données sont enregistrées automatiquement dès qu'elles changent (vérification toutes les 30 s et à la fermeture)."
+    ]
+  },
+  {
+    "v": "1.8.0",
+    "date": "2026-12-08",
+    "titre": "Images dans les grilles et saisies des élèves (AutoCompEval)",
+    "items": [
+      "🖼 Chaque case d'une grille peut recevoir une image (photo ou fichier), en complément ou à la place du texte : bouton « 🖼 Image » dans l'éditeur. Les images sont réduites automatiquement.",
+      "📷 Nouveau bouton « QR élève » (onglets Évaluer et Résultats) : scannez le QR code affiché par AutoCompEval sur l'appareil d'un élève, après une auto-évaluation ou l'observation d'un camarade.",
+      "Les saisies des élèves sont rangées à part de vos évaluations : repères 🙋 (auto-évaluation) et 👀 (observation) dans les cases, note et commentaire sous la grille, bouton « ↩ Reprendre » pour les adopter. Colonne « 📱 Élèves » dans les Résultats.",
+      "Les grilles partagées avec vos élèves gardent une référence : leurs résultats sont rattachés automatiquement à la bonne grille. Une grille créée par un élève est ajoutée à vos grilles lors de l'import.",
+      "Correction : la fenêtre du scanner de QR code s'affiche correctement dès la première utilisation."
+    ]
+  },
+  {
+    "v": "1.7.3",
+    "date": "2026-12-06",
+    "items": [
+      "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
+    ]
+  },
+  {
+    "v": "1.7.2",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
+    ]
+  },
+  {
+    "v": "1.7.1",
+    "date": "2026-12-04",
+    "items": [
+      "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
+    ]
+  },
+  {
+    "v": "1.7.0",
+    "date": "2026-12-04",
+    "items": [
+      "Le bouton « 📤 Partager » d'une grille ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
+    ]
+  },
+  {
+    "v": "1.6.2",
+    "date": "2026-11-30",
+    "items": [
+      "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
+    ]
+  },
+  {
+    "v": "1.6.1",
+    "date": "2026-11-30",
+    "titre": "Mise à jour du 30 novembre 2026",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "1.6.0",
+    "date": "2026-11-29",
+    "titre": "Changer la date d'une séance",
+    "items": [
+      "Nouveau bouton « 📅 Changer la date » sous la date (onglets Évaluer et Résultats) : en cas d'erreur de date, toutes les évaluations de la séance (grille, classe ou groupe) sont déplacées vers la bonne date, dans CompEval et dans Mes Apps EPS.",
+      "Si des élèves ont déjà une évaluation à la nouvelle date avec la même grille, un avertissement l'indique avant de les remplacer.",
+      "Une séance déjà transférée vers SuiviProf EPS n'y est pas déplacée : il suffit de la transférer à nouveau vers la séance de la bonne date."
+    ]
+  },
+  {
+    "v": "1.5.1",
+    "date": "2026-11-27",
+    "items": [
+      "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
+    ]
+  },
+  {
+    "v": "1.5.0",
+    "date": "2026-11-27",
+    "titre": "Barème synchronisé avec SuiviProf EPS",
+    "items": [
+      "Modifier le barème, la répartition des points, les niveaux ou les compétences d'une grille met désormais à jour les colonnes « Grille CompEval » de SuiviProf EPS : les notes des élèves y sont recalculées (immédiatement si SuiviProf est ouvert, sinon à sa prochaine ouverture).",
+      "Le message d'enregistrement de la grille indique le nombre de colonnes SuiviProf concernées.",
+      "Un barème modifié depuis SuiviProf (bouton « ⚖️ Barème ») est repris dans la grille de CompEval et les notes sont réenregistrées dans Mes Apps EPS."
+    ]
+  },
+  {
+    "v": "1.4.0",
+    "date": "2026-11-24",
+    "titre": "Évaluations reçues de SuiviProf EPS",
+    "items": [
+      "Une évaluation saisie dans SuiviProf EPS avec une colonne « Grille CompEval » est désormais recopiée automatiquement dans CompEval, à la date de la séance, dès l'enregistrement (chaque appui).",
+      "Si la grille utilisée dans SuiviProf n'existe pas encore dans CompEval, elle y est ajoutée.",
+      "Ces évaluations sont ensuite enregistrées dans Mes Apps EPS : immédiatement si CompEval est ouvert dans un autre onglet, sinon à sa prochaine ouverture.",
+      "Effacer une évaluation dans SuiviProf l'efface aussi dans CompEval."
+    ]
+  },
+  {
+    "v": "1.3.0",
+    "date": "2026-11-24",
+    "titre": "Transfert vers SuiviProf EPS",
+    "items": [
+      "Nouveau bouton « ➡️ Transférer vers SuiviProf » (onglets Évaluer et Résultats) : les évaluations de la classe ou du groupe à la date choisie sont reportées dans la séance de même date de SuiviProf EPS, dans une colonne « Grille CompEval » (niveaux, note et commentaires).",
+      "Les absents et dispensés sont reportés dans les colonnes Appel et Dispense de la séance si elles sont vides. S'il n'y a pas de séance à cette date mais qu'un cycle la couvre, la séance peut être créée.",
+      "Un nouveau transfert met à jour la même colonne, sans la dupliquer.",
+      "Nouveau bouton « 🗑 Supprimer la séance » : efface toutes les évaluations de la séance (grille, date, classe ou groupe) dans CompEval et dans Mes Apps EPS, après confirmation."
+    ]
+  },
+  {
+    "v": "1.2.0",
+    "date": "2026-11-24",
+    "items": [
+      "Groupes d'enseignement : comme dans le portail Mes Apps EPS, un élève garde sa classe et peut appartenir en plus à un ou plusieurs groupes. Un groupe réunit de nouveau tous ses élèves.",
+      "La liste sépare « Classes » et « Groupes d'enseignement » ; une classe dont tous les élèves sont suivis dans des groupes n'est plus proposée seule.",
+      "Module commun eps-core mis à jour (v2.5)."
+    ]
+  },
+  {
+    "v": "1.1.1",
+    "date": "2026-11-23",
+    "items": [
+      "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
+      "Logos officiels et thème aux couleurs du logo (v1.1.0).",
+      "Évaluation par compétences intégrée à Mes Apps EPS."
+    ]
+  }
 ]
